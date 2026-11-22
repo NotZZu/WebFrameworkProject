@@ -153,3 +153,19 @@ def test_verify_all(srv, browser_page):
     browser_page.wait_for_function("document.getElementById('tamper-msg').innerText.includes('검증 완료')")
     assert "1건" in browser_page.inner_text("#tamper-msg")
     shot(browser_page, "sc07_2_verify_all")
+
+
+@case("ST-07-N2", "FR-05", "브라우저 E2E: 발급된 검증서가 하나도 없을 때 전체 검증을 누르면 '검증할 검증서가 없습니다' 안내",
+      "검증 대상 0건에서는 '모두 정상입니다'가 아니라 검증 대상이 없다는 별도 문구 표시", "boundary")
+def test_verify_all_empty(srv, browser_page):
+    app, base, _ = srv
+    s = app.session_factory(); factories.make_user(s, username="st7_empty"); s.close()
+    login(browser_page, base, "st7_empty")
+    browser_page.goto(base + "/tamper")
+    browser_page.wait_for_function("document.querySelectorAll('#tamper-body tr.item').length === 0")
+    browser_page.click("#verify-all")
+    browser_page.wait_for_function("document.getElementById('tamper-msg').innerText.trim() !== ''")
+    msg = browser_page.inner_text("#tamper-msg")
+    assert "없습니다" in msg
+    assert "모두 정상" not in msg
+    shot(browser_page, "sc07_3_verify_all_empty")

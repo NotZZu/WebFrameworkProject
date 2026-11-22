@@ -80,6 +80,8 @@ textarea.krds-input{min-height:110px;padding-top:12px;resize:vertical}
 .krds-btn.danger:hover{background:var(--d60);border-color:var(--d60)}
 .btn-row,.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;align-items:center}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+#cancel-confirm{flex-direction:column;align-items:stretch}
+#cancel-confirm .krds-btn{white-space:nowrap}
 
 /* 표 */
 .krds-table-wrap{overflow-x:auto}

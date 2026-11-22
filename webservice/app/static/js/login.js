@@ -9,6 +9,8 @@ function render() {
   $("switch").textContent = su ? "로그인" : "회원가입";
   $("signup-only").hidden = !su; $("pwhint").hidden = !su;
   $("org-wrap").hidden = !(su && type !== "individual");
+  if (type === "company") { $("org-label").textContent = "사업자 코드"; $("org_code").placeholder = "사업자 등록 코드"; }
+  else { $("org-label").textContent = "기관 코드"; $("org_code").placeholder = "소속 기관 코드"; }
   $("password").autocomplete = su ? "new-password" : "current-password";
   $("msg").textContent = ""; $("msg").className = "err";
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.type === type));

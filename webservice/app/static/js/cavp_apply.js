@@ -17,7 +17,11 @@ async function loadList() {
     `<td><span class="krds-badge s-${a.status}">${esc(a.status_label)}</span></td></tr>`).join("")
     : `<tr><td colspan="4" class="empty">아직 신청 내역이 없습니다.</td></tr>`;
 }
-$("submit-app").onclick = async () => {
+$("apply-form").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("apply-form").requestSubmit(); }
+});
+$("apply-form").onsubmit = async (e) => {
+  e.preventDefault();
   const algo = $("algorithm").value;
   if (!algo) return say("시험 대상 알고리즘을 선택해 주세요.", "err");
   $("submit-app").disabled = true;

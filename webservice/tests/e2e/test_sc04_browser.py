@@ -127,3 +127,16 @@ def test_apply_requires_login(srv, browser_page):
     browser_page.goto(base + "/cavp/apply")
     browser_page.wait_for_selector("#username")
     assert browser_page.url.rstrip("/") == base
+
+
+@case("ST-04-N5", "FR-03", "브라우저 E2E: 알고리즘 선택 후 Enter 키를 누르면 시험 신청 버튼을 누른 것과 같이 동작", "입력 칸이 <form>으로 감싸여 있어 Enter 로 제출되고 신청 목록에 반영됨", "positive")
+def test_enter_key_submits(srv, browser_page):
+    app, base = srv
+    new_user(app, "apply_enter")
+    login(browser_page, base, "apply_enter")
+    browser_page.goto(base + "/cavp/apply")
+    browser_page.wait_for_selector("#algorithm option[value='AES']", state="attached")
+    browser_page.select_option("#algorithm", "AES")
+    browser_page.press("#algorithm", "Enter")
+    browser_page.wait_for_function("document.getElementById('my-apps-body').innerText.includes('AES')")
+    assert "신청" in browser_page.inner_text("#apply-msg")
