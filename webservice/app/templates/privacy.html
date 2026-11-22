@@ -7,6 +7,7 @@
 {% block content %}
   <section class="form-grid">
     <div class="panel"><h2>처리 요청</h2>
+      <form id="privacy-form">
       <div class="notice">원본은 변환에만 쓰이고 바로 버려집니다. 화면과 서버에는 마스킹된 값만 남습니다.</div>
       <div class="field"><label>처리 방식</label>
         <div class="radios">
@@ -15,8 +16,9 @@
         </div></div>
       <div class="field"><label for="name">이름</label><input class="krds-input" type="text" id="name" maxlength="50" autocomplete="off" placeholder="예: 홍길동"></div>
       <div class="field"><label for="birthdate">생년월일</label><input class="krds-input" type="date" id="birthdate" autocomplete="off"></div>
-      <p style="margin:0"><button class="krds-btn medium primary" id="submit-privacy" type="button">처리하기</button></p>
+      <p style="margin:0"><button class="krds-btn medium primary" id="submit-privacy" type="submit">처리하기</button></p>
       <div id="privacy-msg" role="status" aria-live="polite"></div>
+      </form>
     </div>
     <div class="panel"><h2>내 처리 결과</h2>
       <div id="result-empty" class="empty">아직 처리한 내용이 없습니다.</div>

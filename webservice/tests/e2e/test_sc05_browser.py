@@ -183,3 +183,23 @@ def test_status_error_message_stays(srv, browser_page):
     browser_page.wait_for_function(f"document.querySelector(\"#apps-body tr[data-id='{app_id}']\").innerText.includes('시험 완료')")
     shot(browser_page, "sc05_df17")
     assert "변경할 수 없습니다" in browser_page.inner_text("#detail-msg")
+
+
+@case("ST-05-N7", "FR-03", "브라우저 E2E: 좁은 화면(휴대폰 폭)에서 신청 취소 확인 버튼·문구가 패널 밖으로 넘치거나 글자가 줄바꿈되지 않음",
+      "375px 폭에서도 확인 문구와 버튼 2개가 세로로 쌓여 패널 폭 안에 들어오고, 버튼 글자는 한 줄로 유지됨", "boundary")
+def test_cancel_confirm_fits_narrow_viewport(srv, browser_page):
+    app, base = srv
+    s = app.session_factory(); u = factories.make_user(s, username="st5_cancelfit")
+    factories.make_application(s, u, "AES", "submitted"); s.close()
+    browser_page.set_viewport_size({"width": 375, "height": 812})
+    login(browser_page, base, "st5_cancelfit")
+    browser_page.goto(base + "/cavp/status")
+    browser_page.click("#apps-body tr.item")
+    browser_page.click("#act-cancel")
+    browser_page.wait_for_selector("#cancel-confirm:not([hidden])")
+    box = browser_page.eval_on_selector("#cancel-confirm", "el => ({scrollWidth: el.scrollWidth, clientWidth: el.clientWidth})")
+    assert box["scrollWidth"] <= box["clientWidth"] + 1
+    for btn in ("#act-cancel-yes", "#act-cancel-no"):
+        text = browser_page.inner_text(btn)
+        assert "\n" not in text.strip()
+    shot(browser_page, "sc05_7_cancel_confirm_mobile")

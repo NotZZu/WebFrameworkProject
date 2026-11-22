@@ -63,6 +63,7 @@ $("prev").onclick = () => { page--; load(); };
 $("next").onclick = () => { page++; load(); };
 if (PAGE === "tamper") {
   $("verify-all").onclick = async () => {
+    if (!items.length) { $("tamper-msg").className = ""; $("tamper-msg").textContent = "검증할 검증서가 없습니다."; return; }
     $("verify-all").disabled = true; let bad = 0;
     for (const c of items.slice()) { const r = await verify(c.id, false); if (r && r.tamper_status === "suspected") bad++; }
     $("tamper-msg").className = bad ? "err" : "ok";

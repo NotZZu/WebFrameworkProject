@@ -93,3 +93,14 @@ def test_guard_and_type_mismatch(page, base_url):
     page.fill("#username", "corp_user"); page.fill("#password", "Passw0rd1"); page.click("#submit")
     page.wait_for_function("document.getElementById('msg').textContent.includes('유형')")
     assert page.url == base_url + "/"
+
+
+@case("ST-01-N3", "FR-01", "브라우저 E2E: 회원가입에서 기업 유형은 '사업자 코드', 기관 유형은 '기관 코드' 라벨이 각각 표시",
+      "유형 탭 전환 시 기관 코드 입력란의 라벨 문구가 유형에 맞게 바뀜", "positive")
+def test_org_label_by_type(page, base_url):
+    page.click("#switch")
+    page.click("[data-type=company]")
+    assert "사업자 코드" in page.inner_text("#org-label")
+    page.click("[data-type=institution]")
+    assert "기관 코드" in page.inner_text("#org-label")
+    assert "사업자" not in page.inner_text("#org-label")

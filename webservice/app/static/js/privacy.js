@@ -16,7 +16,11 @@ async function loadMine() {
   const r = await api("/api/privacy/me");
   if (r.status === 200) show(await r.json());
 }
-$("submit-privacy").onclick = async () => {
+$("privacy-form").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("privacy-form").requestSubmit(); }
+});
+$("privacy-form").onsubmit = async (e) => {
+  e.preventDefault();
   const mode = document.querySelector("input[name=mode]:checked").value;
   const name = $("name").value.trim(), birthdate = $("birthdate").value;
   if (!name) return say("이름을 입력해 주세요.", "err");

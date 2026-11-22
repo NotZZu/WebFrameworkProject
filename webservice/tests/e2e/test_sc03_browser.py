@@ -133,3 +133,15 @@ def test_requires_login(srv, browser_page):
     browser_page.goto(base + "/privacy")
     assert browser_page.url.rstrip("/") == base
     assert browser_page.locator("#username").count() == 1
+
+
+@case("ST-03-N5", "FR-02", "브라우저 E2E: 생년월일 입력 칸에서 Enter 키를 누르면 처리하기 버튼을 누른 것과 같이 동작", "입력 칸이 <form>으로 감싸여 있어 Enter 로 제출되고 결과가 표시됨", "positive")
+def test_enter_key_submits(srv, browser_page):
+    app, base = srv
+    s = app.session_factory(); factories.make_user(s, username="st3_enter"); s.close()
+    login(browser_page, base, "st3_enter")
+    browser_page.goto(base + "/privacy")
+    fill(browser_page, "홍길동", "1990-04-12")
+    browser_page.press("#birthdate", "Enter")
+    browser_page.wait_for_selector("#result:not([hidden])")
+    assert browser_page.inner_text("#result-display").startswith("홍*동 (")
