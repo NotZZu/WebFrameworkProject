@@ -184,3 +184,25 @@ def test_get_privacy_info(session):
         priv.get_privacy_info(session, u.id)
     priv.process_and_store(session, u.id, "anonymous", "홍길동", date(1990, 4, 12), TODAY)
     assert priv.get_privacy_info(session, u.id).anonymization_level == "anonymous"
+
+
+# ---------- BUG-002: 이름 허용 문자, 마스킹 길이 노출 ----------
+@case("UT-PRIV-30", "FR-02", "mask_name: 글자 외 문자(숫자, 특수문자) 포함 이름 거부", "ValidationError", "negative")
+@pytest.mark.parametrize("raw", ["홍길동!@#", "<script>alert(1)</script>", "홍길동1234", "홍;길동", "a=b"])
+def test_mask_name_rejects_symbols(raw):
+    with pytest.raises(ValidationError):
+        priv.mask_name(raw)
+
+
+@case("UT-PRIV-31", "FR-02", "mask_name: 허용 문자(한글, 영문, 공백, 하이픈, 점, 어포스트로피) 통과", "정상 마스킹", "boundary")
+@pytest.mark.parametrize("raw", ["홍길동", "Mary Ann", "O'Brien", "Jean-Luc", "J. Kim"])
+def test_mask_name_allows_letters(raw):
+    assert priv.mask_name(raw)[0] == raw[0]
+
+
+@case("UT-PRIV-32", "FR-02", "mask_name: 긴 이름도 별표 최대 3개(원본 길이 비노출)", "별표 수가 이름 길이에 비례하지 않음", "security")
+def test_mask_name_hides_length():
+    short = priv.mask_name("가" * 6)
+    long_ = priv.mask_name("가" * 50)
+    assert short == long_ == "가***가"
+    assert priv.mask_name("남궁민수") == "남**수"

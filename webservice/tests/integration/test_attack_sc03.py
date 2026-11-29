@@ -89,13 +89,13 @@ def test_errors_do_not_echo_input(login_as):
         assert "비밀이름" not in text_ and "2999" not in text_ and "9999" not in text_ and "홍길동모드" not in text_
 
 
-@case("IT-ATK-37", "FR-02", "이름에 HTML·스크립트·SQL 조각을 넣어 저장·반환", "마스킹된 값만 저장되고 JSON 으로만 응답, 테이블 정상", "security")
+@case("IT-ATK-37", "FR-02", "이름에 HTML·스크립트·SQL 조각을 넣어 저장·반환", "허용 문자 검증으로 400 거부, 원문은 어디에도 저장되지 않고 JSON 으로만 응답, 테이블 정상", "security")
 @pytest.mark.parametrize("name", ["<script>alert(1)</script>", "'; DROP TABLE personal_info;--", "홍길동</td><td>"])
 def test_markup_and_sql_in_name(login_as, db, name):
     c, _ = login_as()
     r = c.post("/api/privacy/process", json={**BODY, "name": name[:50]})
-    assert r.status_code == 200 and r.mimetype == "application/json"
-    assert name[1:-1] not in dump_all(db) and n_rows(db) == 1
+    assert r.status_code == 400 and r.mimetype == "application/json"   # BUG-002 수정: 허용 문자 밖은 거부
+    assert name[1:-1] not in dump_all(db) and n_rows(db) == 0
 
 
 @case("IT-ATK-38", "FR-02", "같은 사용자가 가명 처리를 동시에 여러 번 호출", "행 1건, 모든 응답의 가명 ID 가 같음", "security")
@@ -151,3 +151,10 @@ def test_bad_bodies(login_as):
                         (b"[" * 5000 + b"]" * 5000, "application/json")):
         r = c.post("/api/privacy/process", data=data, content_type=ctype)
         assert r.status_code in (400, 413), (data[:20], r.status_code)
+
+
+@case("IT-ATK-63", "FR-02", "가명 처리 API: 이름에 특수문자 포함 시 400", "400 VALIDATION_ERROR, 저장 안 됨", "security")
+def test_privacy_rejects_symbol_name(login_as):
+    client, _ = login_as()
+    r = client.post("/api/privacy/process", json={"mode": "pseudonym", "name": "홍길동!@#$%", "birthdate": "1995-03-02"})
+    assert r.status_code == 400 and r.get_json()["error"]["code"] == "VALIDATION_ERROR"

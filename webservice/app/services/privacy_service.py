@@ -21,6 +21,12 @@ from ..store import as_store
 
 MODES = ("pseudonym", "anonymous")
 MAX_NAME_LEN = 50
+MASK_STARS_MAX = 3
+
+
+def _name_char_ok(ch: str) -> bool:
+    """이름에 허용하는 문자: 모든 언어의 글자(L*)와 결합 문자(M*), 공백, '-', '.', "'"."""
+    return unicodedata.category(ch)[0] in ("L", "M") or ch in " -.'"
 
 
 @dataclass(frozen=True)
@@ -46,11 +52,14 @@ def mask_name(name: str) -> str:
         raise ValidationError(f"이름은 {MAX_NAME_LEN}자 이하여야 합니다.")
     if any(unicodedata.category(ch).startswith("C") for ch in name):
         raise ValidationError("이름에 사용할 수 없는 문자가 있습니다.")
+    if not all(_name_char_ok(ch) for ch in name):
+        raise ValidationError("이름에는 글자, 공백, 하이픈(-), 점(.), 어포스트로피(')만 사용할 수 있습니다.")
     if len(name) == 1:
         return "*"
     if len(name) == 2:
         return name[0] + "*"
-    return name[0] + "*" * (len(name) - 2) + name[-1]
+    # 별표는 최대 MASK_STARS_MAX 개로 제한해 긴 이름에서도 원본 길이를 유추하지 못하게 한다.
+    return name[0] + "*" * min(len(name) - 2, MASK_STARS_MAX) + name[-1]
 
 
 _PHONE = re.compile(r"^(01[016789])-?(\d{3,4})-?(\d{4})$")
