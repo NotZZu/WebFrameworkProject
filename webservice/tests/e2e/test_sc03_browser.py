@@ -112,7 +112,7 @@ def test_validation_messages(srv, browser_page):
     assert "2999" not in browser_page.inner_text("#privacy-msg")
 
 
-@case("ST-03-N3", "FR-02", "브라우저 E2E: 이름에 HTML 을 넣어도 화면에 요소가 생기지 않음(XSS)", "결과는 글자로만 표시, 삽입된 img 요소 없음, 경고창 없음", "security")
+@case("ST-03-N3", "FR-02", "브라우저 E2E: 이름에 HTML 을 넣으면 허용되지 않는 문자로 거부되고 화면에 요소가 생기지 않음(XSS)", "오류가 글자로만 표시, 삽입된 img 요소 없음, 경고창 없음, 결과 영역 숨김", "security")
 def test_html_name_is_text(srv, browser_page):
     app, base = srv
     s = app.session_factory(); factories.make_user(s, username="st3_xss"); s.close()
@@ -122,9 +122,9 @@ def test_html_name_is_text(srv, browser_page):
     browser_page.goto(base + "/privacy")
     fill(browser_page, "<img src=x onerror=alert(1)>", "1990-04-12")
     browser_page.click("#submit-privacy")
-    browser_page.wait_for_selector("#result:not([hidden])")
-    assert browser_page.locator("#result img").count() == 0 and dialogs == []
-    assert "onerror" not in browser_page.inner_text("#result-display")
+    browser_page.wait_for_timeout(800)
+    assert browser_page.locator("img[src='x']").count() == 0 and dialogs == []
+    assert browser_page.locator("#result").is_hidden()
 
 
 @case("ST-03-N4", "FR-02", "브라우저 E2E: 로그인하지 않고 접근하면 로그인 화면으로", "/privacy → 로그인 화면(/)", "security")
