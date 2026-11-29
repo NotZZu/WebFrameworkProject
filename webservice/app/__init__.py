@@ -1,7 +1,7 @@
 """자동화 검증시스템 웹 서비스 (TDD Green 단계 진행 중 — SC-01 인증 구현 완료)."""
 import os
 
-from flask import Flask
+from flask import Flask, request
 
 from .db import init_db, make_engine, make_session_factory
 from .store import SqlStore
@@ -93,5 +93,9 @@ def create_app(config: dict | None = None) -> Flask:
                                 "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                                 "img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
         resp.headers.setdefault("Referrer-Policy", "same-origin")
+        # 정적 파일을 뺀 모든 응답(화면, API)은 브라우저·중간 캐시에 저장하지 않는다.
+        # (로그아웃 후 뒤로가기로 이전 보호 화면이 복원되는 것을 막는다)
+        if not request.path.startswith("/static/"):
+            resp.headers["Cache-Control"] = "no-store"
         return resp
     return app

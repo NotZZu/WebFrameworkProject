@@ -253,3 +253,10 @@ def test_concurrent_signup_same_username(tmp_path):
     assert codes.count(201) == 1 and all(c in (201, 409) for c in codes), codes
     s = a.session_factory()
     assert s.scalar(select(func.count()).select_from(User)) == 1
+
+
+@case("IT-ATK-64", "FR-01", "보호 화면과 API 응답은 Cache-Control: no-store, 정적 파일은 제외", "화면과 API는 no-store, /static 은 no-store 아님", "security")
+def test_no_store_on_dynamic_responses(client):
+    assert "no-store" in client.get("/").headers.get("Cache-Control", "")
+    assert "no-store" in client.get("/api/auth/me").headers.get("Cache-Control", "")
+    assert "no-store" not in client.get("/static/js/login.js").headers.get("Cache-Control", "")

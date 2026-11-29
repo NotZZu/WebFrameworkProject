@@ -15,6 +15,7 @@ function show(d) {
 async function loadMine() {
   const r = await api("/api/privacy/me");
   if (r.status === 200) show(await r.json());
+  else if (r.body) r.body.cancel();   // 본문을 읽지 않는 응답은 닫아 줘야 요청이 끝난 것으로 처리된다(no-store)
 }
 $("privacy-form").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("privacy-form").requestSubmit(); }
