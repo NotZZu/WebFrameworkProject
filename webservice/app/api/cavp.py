@@ -41,7 +41,7 @@ def algorithms():
 def create():
     user = current_user()
     app = cavp_service.create_application(db(), user.id, json_body().get("algorithm_type"))
-    return jsonify(application_json(app)), 201
+    return jsonify(application_json(app, user.username)), 201
 
 
 @bp.get("/applications")

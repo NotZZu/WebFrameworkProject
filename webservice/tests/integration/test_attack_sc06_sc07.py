@@ -208,3 +208,13 @@ def test_huge_ids_are_not_found(login_as, big):
     assert officer.post(f"/api/cavp/applications/{big}/certificate", json={"cert_type": "CAVP", "content": "x"}).status_code == 404
     assert officer.get(f"/api/certificates/{big}").status_code == 404
     assert officer.get(f"/api/certificates/{big}/verify").status_code == 404
+
+
+@case("IT-ATK-65", "FR-03", "신청 생성·조회·취소 응답의 owner 필드 일관성 (BUG-005)", "생성 응답의 owner 가 취소 응답과 같은 사용자 이름(null 아님)", "negative")
+def test_application_owner_is_consistent(login_as):
+    c, u = login_as()
+    created = c.post("/api/cavp/applications", json={"algorithm_type": "DRBG"})
+    assert created.status_code == 201 and created.get_json()["owner"] == u.username
+    aid = created.get_json()["id"]
+    assert c.get(f"/api/cavp/applications/{aid}").get_json()["owner"] == u.username
+    assert c.post(f"/api/cavp/applications/{aid}/cancel").get_json()["owner"] == u.username
